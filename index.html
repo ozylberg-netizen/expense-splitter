@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>יומן פיצול הוצאות + טיולים (₪)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #a78bfa;
+      --success: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #0b1120 0%, #0f172a 55%, #111827 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 { margin: 0; font-size: 1.75rem; display: flex; align-items: center; gap: 10px; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .ils-badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .mode-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: 0.15s;
+    }
+
+    .mode-btn.active { background: var(--primary); color: #082f49; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      margin-bottom: 18px;
+    }
+
+    .grid .card { margin-bottom: 0; }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus { border-color: var(--primary); }
+
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+    .field { flex: 1; min-width: 125px; margin-bottom: 12px; }
+
+    .btn {
+      background: var(--primary);
+      color: #082f49;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.93rem;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #1e1b4b; }
+    .btn-accent:hover { background: #8b5cf6; color: #fff; }
+    .btn-success { background: #10b981; color: #022c22; }
+    .btn-success:hover { background: #059669; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+    .btn-danger-ghost:hover { background: rgba(248, 113, 113, 0.12); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0;
+      line-height: 1;
+    }
+    .chip button:hover { color: var(--danger); }
+
+    .checkbox-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      user-select: none;
+    }
+    .check-pill input { accent-color: var(--primary); cursor: pointer; }
+
+    /* Multi-payer */
+    .multi-payer-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .multi-payer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .payer-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+
+    .payer-input-row span {
+      font-size: 0.86rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .payer-input-row input { width: 78px; padding: 5px 7px; font-size: 0.88rem; }
+
+    .multi-total-hint { font-size: 0.84rem; color: var(--success); margin-top: 8px; font-weight: 700; }
+
+    /* Trips */
+    .trip-card {
+      background: var(--bg);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+
+    .trip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .trip-title { font-weight: 800; font-size: 1.05rem; color: var(--accent); }
+    .trip-meta { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    .trip-badge {
+      display: inline-block;
+      background: rgba(167, 139, 250, 0.16);
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      margin-right: 6px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .status-approved {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .status-pending {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--warning);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .pending-banner {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .approval-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .approval-chip {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid;
+      transition: 0.15s;
+      background: transparent;
+    }
+
+    .approval-chip.ok {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .approval-chip.wait {
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--warning);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .approval-chip:hover { transform: translateY(-1px); }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-label { color: var(--muted); font-size: 0.82rem; }
+    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--primary); }
+
+    .settlement-item {
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.98rem;
+    }
+
+    .settlement-amount { font-weight: 800; color: var(--success); font-size: 1.05rem; }
+
+    .balance-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .balance-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.86rem;
+    }
+    .pos { color: var(--success); font-weight: 700; }
+    .neg { color: var(--danger); font-weight: 700; }
+
+    .log-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .log-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .log-item.pending-card {
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .log-title { font-weight: 700; font-size: 1rem; }
+    .log-meta { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
+    .log-amount { font-weight: 800; font-size: 1.1rem; color: var(--warning); }
+
+    .empty { color: var(--muted); text-align: center; padding: 16px 10px; font-size: 0.92rem; }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>💸 יומן פיצול הוצאות + טיולים</h1>
+        <div class="subtitle">בשקלים בלבד (₪) · רק הוצאות שאושרו ע״י כל המשתתפים נכנסות לחוב</div>
+      </div>
+      <div class="header-controls">
+        <span class="ils-badge">₪ ש״ח בלבד</span>
+        <button class="btn btn-danger-ghost" id="resetBtn">איפוס הכול</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Participants -->
+      <section class="card">
+        <h2>👥 משתתפים בקבוצה</h2>
+        <div class="row">
+          <div class="field" style="margin-bottom:0;">
+            <input type="text" id="personName" placeholder="הוסף שם (למשל: דני, יעל, רון)..." />
+          </div>
+          <button class="btn" id="addPersonBtn">+ הוסף</button>
+        </div>
+        <div class="chips" id="peopleList"></div>
+      </section>
+
+      <!-- Add Regular Expense -->
+      <section class="card">
+        <h2>
+          <span>➕ הוצאה רגילה</span>
+          <div class="mode-group">
+            <button class="mode-btn active" id="regSingleBtn" type="button">משלם אחד</button>
+            <button class="mode-btn" id="regMultiBtn" type="button">כמה משלמים</button>
+          </div>
+        </h2>
+
+        <div class="row">
+          <div class="field">
+            <label for="expDesc">תיאור ההוצאה</label>
+            <input type="text" id="expDesc" placeholder="למשל: פיצה, סופר, מונית..." />
+          </div>
+          <div class="field" style="max-width: 155px;">
+            <label for="expDate">תאריך</label>
+            <input type="date" id="expDate" />
+          </div>
+        </div>
+
+        <div class="row" id="regSingleBox">
+          <div class="field">
+            <label for="expPayer">מי שילם?</label>
+            <select id="expPayer"></select>
+          </div>
+          <div class="field" style="max-width: 155px;">
+            <label for="expAmount">סכום (₪)</label>
+            <input type="number" id="expAmount" min="0" step="0.01" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="multi-payer-box hidden" id="regMultiBox">
+          <label>הזן כמה כל אחד שילם (₪) — השאר 0 למי שלא שילם:</label>
+          <div class="multi-payer-grid" id="regMultiGrid"></div>
+          <div class="multi-total-hint" id="regMultiTotal">סה״כ שולם: ₪0.00</div>
+        </div>
+
+        <div class="field">
+          <label>מי השתתף בהוצאה הזו?</label>
+          <div class="checkbox-grid" id="splitCheckboxes"></div>
+        </div>
+        <button class="btn" id="addExpenseBtn" style="width:100%; justify-content:center;">שמור הוצאה (ממתין לאישור חברים)</button>
+      </section>
+    </div>
+
+    <!-- Trips Section -->
+    <section class="card">
+      <h2>🧳 טיולים ואירועים (חלוקה שווה אוטומטית → מתווסף לחובות הכלליים לאחר אישור)</h2>
+      <div class="row" style="align-items:flex-end;">
+        <div class="field" style="margin-bottom:8px;">
+          <label for="tripName">שם הטיול / אירוע</label>
+          <input type="text" id="tripName" placeholder="למשל: סופ״ש באילת, טיול לצפון, על האש..." />
+        </div>
+        <div class="field" style="margin-bottom:8px; flex:2;">
+          <label>מי משתתף בטיול? (כל הוצאה בטיול תתחלק שווה בשווה ביניהם)</label>
+          <div class="checkbox-grid" id="tripPeopleCheckboxes"></div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <button class="btn btn-accent" id="createTripBtn">+ פתח טיול</button>
+        </div>
+      </div>
+      <div id="tripsContainer"></div>
+    </section>
+
+    <!-- Global Settlement Summary -->
+    <section class="card">
+      <h2>
+        <span>⚖️ סיכום חובות מאושרים (שוטף + טיולים)</span>
+        <button class="btn btn-success" id="copyWhatsappBtn">📋 העתק סיכום לוואטסאפ</button>
+      </h2>
+
+      <div class="pending-banner hidden" id="pendingBanner"></div>
+
+      <div class="stats-bar">
+        <div class="stat">
+          <div class="stat-label">סה״כ הוצאות מאושרות</div>
+          <div class="stat-value" id="totalSpend">₪0.00</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">מאושרות / ממתינות</div>
+          <div class="stat-value" id="expenseCount">0 / 0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">טיולים פעילים</div>
+          <div class="stat-value" id="tripCount" style="color: var(--accent);">0</div>
+        </div>
+      </div>
+
+      <div class="balance-list" id="balanceList"></div>
+      <div id="settlementList"></div>
+    </section>
+
+    <!-- Expense Log -->
+    <section class="card">
+      <h2>
+        <span>📒 יומן הוצאות ואישורי חברים</span>
+        <div class="row" style="gap:8px;">
+          <select id="filterStatus" style="width:auto; padding:6px 12px; font-size:0.86rem;">
+            <option value="ALL">כל הסטטוסים</option>
+            <option value="PENDING">⏳ ממתין לאישור בלבד</option>
+            <option value="APPROVED">✅ מאושר בלבד</option>
+          </select>
+          <select id="filterTrip" style="width:auto; padding:6px 12px; font-size:0.86rem;">
+            <option value="ALL">הכול (שוטף + טיולים)</option>
+          </select>
+          <select id="filterPayer" style="width:auto; padding:6px 12px; font-size:0.86rem;">
+            <option value="ALL">כל המשלמים</option>
+          </select>
+        </div>
+      </h2>
+      <div class="log-list" id="expenseLog"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">הועתק! ✅</div>
+
+  <script>
+    const STORAGE_KEY = "expense_splitter_v1";
+    let state = loadState();
+    let regMultiMode = false;
+    const tripMultiModes = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.trips)) parsed.trips = [];
+          if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
+          if (!Array.isArray(parsed.people)) parsed.people = ["אני", "דני", "יעל"];
+          // Upgrade existing expenses to have approvals map
+          parsed.expenses.forEach(exp => {
+            if (!exp.approvals) {
+              exp.approvals = {};
+              const payerNames = getExpensePayers(exp).map(p => p.name);
+              (exp.participants || []).forEach(p => {
+                exp.approvals[p] = payerNames.includes(p);
+              });
+            }
+          });
+          return parsed;
+        }
+      } catch (e) {}
+      return {
+        people: ["אני", "דני", "יעל"],
+        trips: [],
+        expenses: []
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmt(amount) {
+      return `₪${Number(amount).toFixed(2)}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function getExpensePayers(exp) {
+      if (Array.isArray(exp.payers) && exp.payers.length) return exp.payers;
+      if (exp.payer) return [{ name: exp.payer, amount: exp.amount }];
+      return [];
+    }
+
+    function isFullyApproved(exp) {
+      if (!exp.participants || !exp.participants.length) return false;
+      const app = exp.approvals || {};
+      return exp.participants.every(p => app[p] === true);
+    }
+
+    function buildInitialApprovals(participants, payers) {
+      const approvals = {};
+      const payerNames = payers.map(p => p.name);
+      participants.forEach(p => {
+        approvals[p] = payerNames.includes(p); // Who paid auto-approves; others must confirm!
+      });
+      return approvals;
+    }
+
+    function computeBalances(expenseList) {
+      const balances = {};
+      state.people.forEach(p => { balances[p] = 0; });
+
+      for (const exp of expenseList) {
+        if (!exp.participants.length) continue;
+        const payers = getExpensePayers(exp);
+        for (const pay of payers) {
+          if (balances[pay.name] !== undefined) balances[pay.name] += pay.amount;
+        }
+        const share = exp.amount / exp.participants.length;
+        for (const p of exp.participants) {
+          if (balances[p] !== undefined) balances[p] -= share;
+        }
+      }
+      return balances;
+    }
+
+    function computeSettlements(balances) {
+      const debtors = [];
+      const creditors = [];
+
+      Object.entries(balances).forEach(([name, bal]) => {
+        const rounded = Math.round(bal * 100) / 100;
+        if (rounded < -0.01) debtors.push({ name, amount: -rounded });
+        else if (rounded > 0.01) creditors.push({ name, amount: rounded });
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        if (pay > 0.01) {
+          transfers.push({ from: debtors[i].name, to: creditors[j].name, amount: pay });
+        }
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount <= 0.01) i++;
+        if (creditors[j].amount <= 0.01) j++;
+      }
+      return transfers;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function updateRegMultiTotal() {
+      const inputs = document.querySelectorAll("#regMultiGrid input");
+      let sum = 0;
+      inputs.forEach(inp => { sum += Math.max(0, parseFloat(inp.value) || 0); });
+      document.getElementById("regMultiTotal").textContent = `סה״כ שולם: ${fmt(sum)}`;
+    }
+
+    window.updateTripMultiTotal = function(tripId) {
+      const inputs = document.querySelectorAll(`#trip-multi-grid-${tripId} input`);
+      let sum = 0;
+      inputs.forEach(inp => { sum += Math.max(0, parseFloat(inp.value) || 0); });
+      const el = document.getElementById(`trip-multi-total-${tripId}`);
+      if (el) el.textContent = `סה״כ שולם: ${fmt(sum)}`;
+    };
+
+    window.setTripMode = function(tripId, isMulti) {
+      tripMultiModes[tripId] = isMulti;
+      render();
+    };
+
+    window.toggleApproval = function(expId, person) {
+      const exp = state.expenses.find(e => e.id === expId);
+      if (!exp) return;
+      if (!exp.approvals) exp.approvals = {};
+      exp.approvals[person] = !exp.approvals[person];
+      saveState();
+      render();
+      if (isFullyApproved(exp)) showToast(`"${exp.desc}" אושר ע״י כולם ונכנס לחוב! ✅`);
+    };
+
+    window.approveAllForExpense = function(expId) {
+      const exp = state.expenses.find(e => e.id === expId);
+      if (!exp) return;
+      exp.approvals = {};
+      exp.participants.forEach(p => { exp.approvals[p] = true; });
+      saveState();
+      render();
+      showToast(`"${exp.desc}" אושר ע״י כולם! ✅`);
+    };
+
+    window.markDebtPaid = function(from, to, amount) {
+      const rounded = Math.round(Number(amount) * 100) / 100;
+      if (!confirm(`לסמן ש-${from} שילם/ה ל-${to} סכום של ${fmt(rounded)} ולהסיר את החוב?`)) return;
+      state.expenses.push({
+        id: String(Date.now()) + Math.random().toString(16).slice(2),
+        desc: `תשלום חוב: ${from} ← ${to}`,
+        amount: rounded,
+        payers: [{ name: from, amount: rounded }],
+        date: new Date().toISOString().slice(0, 10),
+        participants: [to],
+        approvals: { [to]: true },
+        tripId: null,
+        isSettlement: true
+      });
+      saveState();
+      render();
+      showToast(`החוב של ${from} אל ${to} (${fmt(rounded)}) סומן כשולם ונמחק! 💚`);
+    };
+
+    function render() {
+      // Regular payer mode toggle
+      document.getElementById("regSingleBtn").classList.toggle("active", !regMultiMode);
+      document.getElementById("regMultiBtn").classList.toggle("active", regMultiMode);
+      document.getElementById("regSingleBox").classList.toggle("hidden", regMultiMode);
+      document.getElementById("regMultiBox").classList.toggle("hidden", !regMultiMode);
+
+      // People chips
+      const peopleList = document.getElementById("peopleList");
+      peopleList.innerHTML = state.people.length
+        ? state.people.map(p => `
+            <span class="chip">
+              ${escapeHtml(p)}
+              <button title="הסר משתתף" onclick="removePerson('${escapeJs(p)}')">×</button>
+            </span>
+          `).join("")
+        : `<div class="empty">הוסף לפחות 2 משתתפים כדי להתחיל</div>`;
+
+      // Multi-payer grid
+      document.getElementById("regMultiGrid").innerHTML = state.people.map(p => `
+        <div class="payer-input-row">
+          <span>${escapeHtml(p)}</span>
+          <input type="number" min="0" step="0.01" placeholder="0" data-person="${escapeHtml(p)}" oninput="updateRegMultiTotal()" />
+        </div>
+      `).join("");
+      updateRegMultiTotal();
+
+      // Dropdowns & filters
+      const expPayer = document.getElementById("expPayer");
+      const filterPayer = document.getElementById("filterPayer");
+      const filterTrip = document.getElementById("filterTrip");
+      const filterStatus = document.getElementById("filterStatus");
+      const prevFilterPayer = filterPayer.value;
+      const prevFilterTrip = filterTrip.value;
+
+      expPayer.innerHTML = state.people.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      filterPayer.innerHTML = `<option value="ALL">כל המשלמים</option>` +
+        state.people.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      if (state.people.includes(prevFilterPayer)) filterPayer.value = prevFilterPayer;
+
+      filterTrip.innerHTML = `<option value="ALL">הכול (שוטף + טיולים)</option><option value="REGULAR">הוצאות שוטפות בלבד</option>` +
+        state.trips.map(t => `<option value="${escapeHtml(t.id)}">🧳 ${escapeHtml(t.name)}</option>`).join("");
+      if (prevFilterTrip && (prevFilterTrip === "ALL" || prevFilterTrip === "REGULAR" || state.trips.some(t => t.id === prevFilterTrip))) {
+        filterTrip.value = prevFilterTrip;
+      }
+
+      const checkboxHtml = state.people.map(p => `
+        <label class="check-pill">
+          <input type="checkbox" value="${escapeHtml(p)}" checked />
+          ${escapeHtml(p)}
+        </label>
+      `).join("");
+      document.getElementById("splitCheckboxes").innerHTML = checkboxHtml;
+      document.getElementById("tripPeopleCheckboxes").innerHTML = checkboxHtml;
+
+      // Trips
+      const tripsContainer = document.getElementById("tripsContainer");
+      if (!state.trips.length) {
+        tripsContainer.innerHTML = `<div class="empty">אין עדיין טיולים פתוחים — פתח טיול למעלה כדי שכל ההוצאות בו יתחלקו שווה בשווה.</div>`;
+      } else {
+        tripsContainer.innerHTML = state.trips.map(trip => {
+          const tripExpenses = state.expenses.filter(e => e.tripId === trip.id);
+          const approvedTripExp = tripExpenses.filter(isFullyApproved);
+          const tripTotal = approvedTripExp.reduce((s, e) => s + e.amount, 0);
+          const pendingTripCount = tripExpenses.length - approvedTripExp.length;
+          const perPerson = trip.participants.length ? tripTotal / trip.participants.length : 0;
+          const payerOptions = trip.participants.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+          const isMulti = !!tripMultiModes[trip.id];
+
+          const multiInputs = trip.participants.map(p => `
+            <div class="payer-input-row">
+              <span>${escapeHtml(p)}</span>
+              <input type="number" min="0" step="0.01" placeholder="0" data-person="${escapeHtml(p)}" oninput="updateTripMultiTotal('${trip.id}')" />
+            </div>
+          `).join("");
+
+          return `
+            <div class="trip-card">
+              <div class="trip-header">
+                <div>
+                  <div class="trip-title">🧳 ${escapeHtml(trip.name)}</div>
+                  <div class="trip-meta">
+                    משתתפים (${trip.participants.length}): ${trip.participants.map(escapeHtml).join(", ")} ·
+                    מאושר בטיול: <strong>${fmt(tripTotal)}</strong> (${fmt(perPerson)} לאדם)
+                    ${pendingTripCount ? `· <span style="color:var(--warning);">⏳ ${pendingTripCount} ממתינות לאישור</span>` : ""}
+                  </div>
+                </div>
+                <div class="row" style="align-items:center;">
+                  <div class="mode-group">
+                    <button class="mode-btn ${!isMulti ? "active" : ""}" type="button" onclick="setTripMode('${trip.id}', false)">משלם אחד</button>
+                    <button class="mode-btn ${isMulti ? "active" : ""}" type="button" onclick="setTripMode('${trip.id}', true)">כמה משלמים</button>
+                  </div>
+                  <button class="btn btn-danger-ghost" onclick="deleteTrip('${trip.id}')">מחק טיול</button>
+                </div>
+              </div>
+
+              <div class="row" style="align-items:flex-end; margin-bottom:${isMulti ? "10px" : "0"};">
+                <div class="field" style="margin-bottom:0;">
+                  <label>הוצאה בטיול</label>
+                  <input type="text" id="trip-desc-${trip.id}" placeholder="מלון, דלק, ארוחה..." />
+                </div>
+                ${!isMulti ? `
+                  <div class="field" style="margin-bottom:0; max-width:130px;">
+                    <label>סכום (₪)</label>
+                    <input type="number" id="trip-amt-${trip.id}" min="0" step="0.01" placeholder="0.00" />
+                  </div>
+                  <div class="field" style="margin-bottom:0; max-width:150px;">
+                    <label>מי שילם?</label>
+                    <select id="trip-payer-${trip.id}">${payerOptions}</select>
+                  </div>
+                ` : ""}
+                <button class="btn btn-accent" onclick="addTripExpense('${trip.id}')">+ הוסף לטיול</button>
+              </div>
+
+              ${isMulti ? `
+                <div class="multi-payer-box" style="margin-bottom:0;">
+                  <label>כמה כל אחד שילם (₪)?</label>
+                  <div class="multi-payer-grid" id="trip-multi-grid-${trip.id}">${multiInputs}</div>
+                  <div class="multi-total-hint" id="trip-multi-total-${trip.id}">סה״כ שולם: ₪0.00</div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Approved vs Pending calculations
+      const approvedExpenses = state.expenses.filter(isFullyApproved);
+      const pendingExpenses = state.expenses.filter(e => !isFullyApproved(e));
+      const approvedSpending = approvedExpenses.filter(e => !e.isSettlement);
+
+      const pendingBanner = document.getElementById("pendingBanner");
+      if (pendingExpenses.length > 0) {
+        const pendingSum = pendingExpenses.reduce((s, e) => s + e.amount, 0);
+        pendingBanner.classList.remove("hidden");
+        pendingBanner.innerHTML = `⏳ יש <strong>${pendingExpenses.length}</strong> הוצאות בסך <strong>${fmt(pendingSum)}</strong> שממתינות לאישור חברים — הן <strong>לא</strong> נכללות בחוב עד שכל המשתתפים יאשרו אותן ביומן למטה.`;
+      } else {
+        pendingBanner.classList.add("hidden");
+      }
+
+      const total = approvedSpending.reduce((s, e) => s + e.amount, 0);
+      document.getElementById("totalSpend").textContent = fmt(total);
+      document.getElementById("expenseCount").textContent = `${approvedSpending.length} ✅ / ${pendingExpenses.length} ⏳`;
+      document.getElementById("tripCount").textContent = state.trips.length;
+
+      const balances = computeBalances(approvedExpenses);
+      document.getElementById("balanceList").innerHTML = Object.entries(balances).map(([name, bal]) => {
+        const cls = bal > 0.01 ? "pos" : bal < -0.01 ? "neg" : "";
+        const sign = bal > 0.01 ? "+" : "";
+        return `<div class="balance-pill">${escapeHtml(name)}: <span class="${cls}">${sign}${fmt(bal)}</span></div>`;
+      }).join("");
+
+      const transfers = computeSettlements(balances);
+      const settlementList = document.getElementById("settlementList");
+      if (!approvedExpenses.length) {
+        settlementList.innerHTML = `<div class="empty">${pendingExpenses.length ? "אשר את ההוצאות הממתינות ביומן למטה כדי לחשב מי חייב למי." : "הוסף הוצאה ראשונה כדי לראות מי חייב למי."}</div>`;
+      } else if (!transfers.length) {
+        settlementList.innerHTML = `<div class="empty">🎉 כולם מאוזנים! אין חובות פתוחים.</div>`;
+      } else {
+        settlementList.innerHTML = transfers.map(t => `
+          <div class="settlement-item">
+            <span><strong>${escapeHtml(t.from)}</strong> מעביר/ה אל <strong>${escapeHtml(t.to)}</strong></span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="settlement-amount">${fmt(t.amount)}</span>
+              <button type="button" class="btn btn-success btn-sm" onclick="markDebtPaid('${escapeJs(t.from)}', '${escapeJs(t.to)}', ${t.amount})">✅ שולם — מחק חוב</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Expense Log
+      const activePayer = filterPayer.value;
+      const activeTrip = filterTrip.value;
+      const activeStatus = filterStatus.value;
+      const tripMap = Object.fromEntries(state.trips.map(t => [t.id, t.name]));
+
+      const filtered = state.expenses
+        .filter(e => activePayer === "ALL" || getExpensePayers(e).some(p => p.name === activePayer))
+        .filter(e => {
+          if (activeTrip === "ALL") return true;
+          if (activeTrip === "REGULAR") return !e.tripId;
+          return e.tripId === activeTrip;
+        })
+        .filter(e => {
+          if (activeStatus === "ALL") return true;
+          return activeStatus === "APPROVED" ? isFullyApproved(e) : !isFullyApproved(e);
+        })
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      const logEl = document.getElementById("expenseLog");
+      if (!filtered.length) {
+        logEl.innerHTML = `<div class="empty">אין הוצאות להצגה לפי הסינון שנבחר.</div>`;
+      } else {
+        logEl.innerHTML = filtered.map(e => {
+          if (e.isSettlement) {
+            return `
+              <div class="log-item" style="border-color: rgba(52, 211, 153, 0.4);">
+                <div style="flex:1; min-width:240px;">
+                  <div class="log-title">💚 ${escapeHtml(e.desc)} <span class="status-badge status-approved">חוב שולם</span></div>
+                  <div class="log-meta">📅 ${escapeHtml(e.date)} · תשלום סגירת חוב (אפשר ללחוץ 🗑️ כדי לבטל אם סומן בטעות)</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span class="log-amount" style="color:var(--success);">${fmt(e.amount)}</span>
+                  <button class="btn btn-danger-ghost" onclick="deleteExpense('${e.id}')">🗑️</button>
+                </div>
+              </div>
+            `;
+          }
+
+          const approved = isFullyApproved(e);
+          const tripBadge = e.tripId && tripMap[e.tripId]
+            ? `<span class="trip-badge">🧳 ${escapeHtml(tripMap[e.tripId])}</span>`
+            : "";
+          const statusBadge = approved
+            ? `<span class="status-badge status-approved">✅ מאושר (נכלל בחוב)</span>`
+            : `<span class="status-badge status-pending">⏳ ממתין לאישור</span>`;
+
+          const payers = getExpensePayers(e);
+          const payerText = payers.length === 1
+            ? `שילם/ה: <strong>${escapeHtml(payers[0].name)}</strong>`
+            : `שילמו: ${payers.map(p => `<strong>${escapeHtml(p.name)}</strong> (${fmt(p.amount)})`).join(" + ")}`;
+
+          const approvalChips = e.participants.map(p => {
+            const ok = e.approvals && e.approvals[p] === true;
+            return `<button type="button" class="approval-chip ${ok ? "ok" : "wait"}" onclick="toggleApproval('${e.id}', '${escapeJs(p)}')" title="לחץ כדי לשנות סטטוס אישור">${ok ? "✅" : "⏳"} ${escapeHtml(p)}</button>`;
+          }).join("");
+
+          return `
+            <div class="log-item ${approved ? "" : "pending-card"}">
+              <div style="flex:1; min-width:240px;">
+                <div class="log-title">${escapeHtml(e.desc)} ${statusBadge} ${tripBadge}</div>
+                <div class="log-meta">📅 ${escapeHtml(e.date)} · 💳 ${payerText} · לחץ על שם כדי לאשר/לבטל אישור:</div>
+                <div class="approval-row">
+                  ${approvalChips}
+                  ${!approved ? `<button type="button" class="btn btn-success btn-sm" onclick="approveAllForExpense('${e.id}')">אשר לכולם ✓</button>` : ""}
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="log-amount">${fmt(e.amount)}</span>
+                <button class="btn btn-danger-ghost" onclick="deleteExpense('${e.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    document.getElementById("regSingleBtn").addEventListener("click", () => { regMultiMode = false; render(); });
+    document.getElementById("regMultiBtn").addEventListener("click", () => { regMultiMode = true; render(); });
+
+    window.removePerson = function(name) {
+      const used = state.expenses.some(e => getExpensePayers(e).some(p => p.name === name) || e.participants.includes(name));
+      if (used && !confirm(`"${name}" מופיע בהוצאות קיימות. למחוק אותו בכל זאת?`)) return;
+      state.people = state.people.filter(p => p !== name);
+      state.trips.forEach(t => { t.participants = t.participants.filter(p => p !== name); });
+      state.expenses.forEach(e => {
+        e.participants = e.participants.filter(p => p !== name);
+        if (e.approvals) delete e.approvals[name];
+      });
+      saveState();
+      render();
+    };
+
+    window.deleteExpense = function(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      render();
+    };
+
+    window.deleteTrip = function(tripId) {
+      if (!confirm("למחוק את הטיול ואת כל ההוצאות שלו?")) return;
+      state.trips = state.trips.filter(t => t.id !== tripId);
+      state.expenses = state.expenses.filter(e => e.tripId !== tripId);
+      saveState();
+      render();
+      showToast("הטיול נמחק");
+    };
+
+    window.addTripExpense = function(tripId) {
+      const trip = state.trips.find(t => t.id === tripId);
+      if (!trip) return;
+      const desc = document.getElementById(`trip-desc-${tripId}`).value.trim();
+      if (!desc) return showToast("נא להזין תיאור להוצאה בטיול");
+      if (!trip.participants.length) return showToast("אין משתתפים בטיול הזה");
+
+      let payers = [];
+      let totalAmount = 0;
+
+      if (tripMultiModes[tripId]) {
+        document.querySelectorAll(`#trip-multi-grid-${tripId} input`).forEach(inp => {
+          const val = parseFloat(inp.value) || 0;
+          if (val > 0) {
+            payers.push({ name: inp.dataset.person, amount: val });
+            totalAmount += val;
+          }
+        });
+        if (!payers.length) return showToast("הזן סכום לפחות למשלם אחד");
+      } else {
+        const amount = parseFloat(document.getElementById(`trip-amt-${tripId}`).value);
+        const payer = document.getElementById(`trip-payer-${tripId}`).value;
+        if (!amount || amount <= 0) return showToast("נא להזין סכום חיובי");
+        payers = [{ name: payer, amount }];
+        totalAmount = amount;
+      }
+
+      const participants = [...trip.participants];
+      state.expenses.push({
+        id: String(Date.now()) + Math.random().toString(16).slice(2),
+        desc,
+        amount: totalAmount,
+        payers,
+        date: new Date().toISOString().slice(0, 10),
+        participants,
+        approvals: buildInitialApprovals(participants, payers),
+        tripId: trip.id
+      });
+
+      saveState();
+      render();
+      showToast(`נוסף לטיול "${trip.name}" — ממתין לאישור חברים ⏳`);
+    };
+
+    document.getElementById("createTripBtn").addEventListener("click", () => {
+      const nameInput = document.getElementById("tripName");
+      const name = nameInput.value.trim();
+      const participants = Array.from(document.querySelectorAll("#tripPeopleCheckboxes input:checked")).map(cb => cb.value);
+
+      if (!name) return showToast("נא לתת שם לטיול");
+      if (participants.length < 2) return showToast("בחר לפחות 2 משתתפים לטיול");
+
+      state.trips.push({
+        id: "trip_" + Date.now(),
+        name,
+        participants
+      });
+
+      nameInput.value = "";
+      saveState();
+      render();
+      showToast(`הטיול "${name}" נפתח! 🧳`);
+    });
+
+    document.getElementById("addPersonBtn").addEventListener("click", () => {
+      const input = document.getElementById("personName");
+      const name = input.value.trim();
+      if (!name) return;
+      if (state.people.includes(name)) return showToast("השם כבר קיים ברשימה");
+      state.people.push(name);
+      input.value = "";
+      saveState();
+      render();
+    });
+
+    document.getElementById("personName").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("addPersonBtn").click();
+    });
+
+    document.getElementById("addExpenseBtn").addEventListener("click", () => {
+      const desc = document.getElementById("expDesc").value.trim();
+      const date = document.getElementById("expDate").value || new Date().toISOString().slice(0, 10);
+      const participants = Array.from(document.querySelectorAll("#splitCheckboxes input:checked")).map(cb => cb.value);
+
+      if (!desc) return showToast("נא להזין תיאור להוצאה");
+      if (!participants.length) return showToast("בחר לפחות משתתף אחד");
+
+      let payers = [];
+      let totalAmount = 0;
+
+      if (regMultiMode) {
+        document.querySelectorAll("#regMultiGrid input").forEach(inp => {
+          const val = parseFloat(inp.value) || 0;
+          if (val > 0) {
+            payers.push({ name: inp.dataset.person, amount: val });
+            totalAmount += val;
+          }
+        });
+        if (!payers.length) return showToast("הזן סכום לפחות למשלם אחד");
+      } else {
+        const amount = parseFloat(document.getElementById("expAmount").value);
+        const payer = document.getElementById("expPayer").value;
+        if (!amount || amount <= 0) return showToast("נא להזין סכום חיובי");
+        if (!payer) return showToast("נא להוסיף משתתפים קודם");
+        payers = [{ name: payer, amount }];
+        totalAmount = amount;
+      }
+
+      state.expenses.push({
+        id: String(Date.now()) + Math.random().toString(16).slice(2),
+        desc,
+        amount: totalAmount,
+        payers,
+        date,
+        participants,
+        approvals: buildInitialApprovals(participants, payers),
+        tripId: null
+      });
+
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expAmount").value = "";
+      saveState();
+      render();
+      showToast("ההוצאה נשמרה — ממתינה לאישור חברים ⏳");
+    });
+
+    document.getElementById("filterPayer").addEventListener("change", render);
+    document.getElementById("filterTrip").addEventListener("change", render);
+    document.getElementById("filterStatus").addEventListener("change", render);
+
+    document.getElementById("copyWhatsappBtn").addEventListener("click", () => {
+      const approvedExpenses = state.expenses.filter(isFullyApproved);
+      const approvedSpending = approvedExpenses.filter(e => !e.isSettlement);
+      const pendingExpenses = state.expenses.filter(e => !isFullyApproved(e));
+      const total = approvedSpending.reduce((s, e) => s + e.amount, 0);
+      const transfers = computeSettlements(computeBalances(approvedExpenses));
+
+      let lines = [
+        `💸 *סיכום פיצול הוצאות (מאושרות בלבד)*`,
+        `סה"כ מאושר: ${fmt(total)} (${approvedSpending.length} הוצאות)`,
+      ];
+      if (pendingExpenses.length) {
+        lines.push(`⏳ ממתינות לאישור חברים: ${pendingExpenses.length} הוצאות`);
+      }
+      if (state.trips.length) {
+        lines.push(`טיולים: ${state.trips.map(t => t.name).join(", ")}`);
+      }
+      lines.push(``);
+      if (!transfers.length) {
+        lines.push(`🎉 כולם מאוזנים!`);
+      } else {
+        lines.push(`*העברות לסגירה:*`);
+        transfers.forEach(t => lines.push(`• ${t.from} ➡️ ${t.to}: *${fmt(t.amount)}*`));
+      }
+      navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("הסיכום הועתק לוואטסאפ! 📋✅"));
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("למחוק את כל ההוצאות, הטיולים והמשתתפים?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      render();
+      showToast("הנתונים אופסו");
+    });
+
+    document.getElementById("expDate").value = new Date().toISOString().slice(0, 10);
+    render();
+  </script>
+</body>
+</html>
